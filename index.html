@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Focus</title>
+  <meta name="description" content="A calm Pomodoro timer that helps you get deep work done.">
+  <meta name="theme-color" content="#FBEDE9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1E0B08" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Focus — Pomodoro timer">
+  <meta property="og:description" content="A calm Pomodoro timer that helps you get deep work done.">
+  <meta property="og:type" content="website">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Focus">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body data-mode="focus" data-status="idle">
+  <div class="app">
+    <header class="top">
+      <h1 class="brand">Focus</h1>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+      </button>
+    </header>
+
+    <main class="layout">
+      <section class="timer-col" aria-label="Timer">
+        <div class="modes" role="tablist" aria-label="Timer mode">
+          <button role="tab" type="button" data-mode-btn="focus" aria-selected="true">Focus</button>
+          <button role="tab" type="button" data-mode-btn="short" aria-selected="false">Short break</button>
+          <button role="tab" type="button" data-mode-btn="long" aria-selected="false">Long break</button>
+        </div>
+
+        <div class="dial-wrap">
+          <svg class="dial" viewBox="0 0 320 320" aria-hidden="true">
+            <g id="ticks"></g>
+            <circle class="track" cx="160" cy="160" r="128"/>
+            <circle class="arc" id="arc" cx="160" cy="160" r="128" pathLength="1000"/>
+          </svg>
+          <div class="readout">
+            <div class="time" id="time" role="timer" aria-live="off">25:00</div>
+            <div class="phase" id="phase">Ready to focus</div>
+          </div>
+        </div>
+
+        <div class="cycle" id="cycle" aria-live="polite"></div>
+
+        <label class="task-label">
+          <span class="visually-hidden">What are you working on?</span>
+          <input id="taskInput" type="text" maxlength="80" placeholder="What are you working on?" autocomplete="off" enterkeyhint="done">
+        </label>
+
+        <div class="controls">
+          <button class="ctrl" id="resetBtn" type="button" aria-label="Reset timer (R)" title="Reset (R)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg>
+          </button>
+          <button class="primary" id="startBtn" type="button" aria-keyshortcuts="Space">
+            <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+            <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+            <span id="startLabel">Start</span>
+          </button>
+          <button class="ctrl" id="skipBtn" type="button" aria-label="Skip to next phase (S)" title="Skip (S)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5v13l9-6.5z"/><path d="M18.5 5v14"/></svg>
+          </button>
+        </div>
+        <p class="keys" aria-hidden="true"><kbd>Space</kbd> start or pause <kbd>R</kbd> reset <kbd>S</kbd> skip</p>
+      </section>
+
+      <div class="side-col">
+        <section class="panel" aria-labelledby="tasksTitle">
+          <div class="panel-head">
+            <h2 id="tasksTitle">Today’s tasks</h2>
+            <span class="count" id="taskCount"></span>
+          </div>
+          <form class="add-task" id="addTaskForm" autocomplete="off">
+            <label class="visually-hidden" for="newTask">New task</label>
+            <input id="newTask" type="text" maxlength="100" placeholder="Add a task" enterkeyhint="done">
+            <button type="submit" class="add-btn" aria-label="Add task">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </form>
+          <ul class="tasks" id="taskList"></ul>
+          <p class="empty" id="taskEmpty">Write down what today’s sessions are for. Tap the target to make a task your current focus.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="statsTitle">
+          <div class="panel-head">
+            <h2 id="statsTitle">Progress</h2>
+          </div>
+          <dl class="stats">
+            <div><dt>Focused today</dt><dd id="statTodayMin">0 min</dd></div>
+            <div><dt>Sessions today</dt><dd id="statTodaySes">0</dd></div>
+            <div><dt>All time</dt><dd id="statTotal">0 min</dd></div>
+          </dl>
+          <div class="chart" id="chart" role="img" aria-label="Focus minutes over the last 7 days"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="sheet" id="settings" aria-labelledby="settingsTitle">
+    <form method="dialog" class="sheet-inner">
+      <div class="sheet-head">
+        <h2 id="settingsTitle">Settings</h2>
+        <button class="done-btn" type="submit">Done</button>
+      </div>
+
+      <fieldset>
+        <legend>Durations in minutes</legend>
+        <label class="row"><span>Focus</span><input type="number" inputmode="numeric" min="1" max="180" step="1" data-setting="focus"></label>
+        <label class="row"><span>Short break</span><input type="number" inputmode="numeric" min="1" max="60" step="1" data-setting="short"></label>
+        <label class="row"><span>Long break</span><input type="number" inputmode="numeric" min="1" max="90" step="1" data-setting="long"></label>
+        <label class="row"><span>Long break after every</span><span class="suffix"><input type="number" inputmode="numeric" min="2" max="12" step="1" data-setting="longEvery"> sessions</span></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Behavior</legend>
+        <label class="row switch"><span>Start the next phase automatically</span><input type="checkbox" role="switch" data-setting="autoStart"></label>
+        <label class="row switch"><span>Keep the screen on while running<small id="wakeNote"></small></span><input type="checkbox" role="switch" data-setting="wakeLock"></label>
+      </fieldset>
+
+      <fieldset>
+        <legend>When a phase ends</legend>
+        <label class="row switch"><span>Play a chime</span><input type="checkbox" role="switch" data-setting="sound"></label>
+        <label class="row switch"><span>Vibrate<small id="vibeNote"></small></span><input type="checkbox" role="switch" data-setting="vibrate"></label>
+        <label class="row switch"><span>Show a notification<small id="notifNote"></small></span><input type="checkbox" role="switch" data-setting="notify"></label>
+        <button class="text-btn" type="button" id="testChime">Play the chime</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Data</legend>
+        <p class="hint">Everything is stored on this device only.</p>
+        <button class="text-btn danger" type="button" id="clearStats">Clear statistics</button>
+      </fieldset>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
